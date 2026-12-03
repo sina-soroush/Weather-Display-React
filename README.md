@@ -11,7 +11,7 @@ A responsive, neumorphic weather app built with React and Vite. It finds your lo
 
 Live version, deployed on Vercel: 👉 [weather-display-react.vercel.app](https://weather-display-react.vercel.app/)
 
-<img width="1920" height="1330" alt="Weather Display screenshot" src="https://github.com/user-attachments/assets/6b57139d-c598-4ddf-9471-f7847fdd556e" />
+![Weather Display in light mode and dark mode](.github/assets/weather-display-preview.png)
 
 ## ✨ Features
 
