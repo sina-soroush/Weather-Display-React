@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <mask id="crescent">
+      <rect width="512" height="512" fill="#fff"/>
+      <circle cx="372" cy="158" r="150" fill="#000"/>
+    </mask>
+    <clipPath id="body">
+      <circle cx="230" cy="282" r="215"/>
+    </clipPath>
+  </defs>
+  <g mask="url(#crescent)">
+    <circle cx="230" cy="282" r="215" fill="#F9C86A"/>
+    <circle cx="276" cy="262" r="210" fill="#FCE09A" clip-path="url(#body)"/>
+  </g>
+  <g transform="rotate(-30 190 320)">
+    <path d="M150 296v22M230 296v22" stroke="#2D3740" stroke-width="16" stroke-linecap="round"/>
+    <path d="M174 326a16 16 0 0 0 32 0" fill="none" stroke="#2D3740" stroke-width="14" stroke-linecap="round"/>
+    <ellipse cx="124" cy="338" rx="28" ry="19" fill="#FF8FA3"/>
+    <ellipse cx="256" cy="338" rx="28" ry="19" fill="#FF8FA3"/>
+  </g>
+  <path d="M430 40c6 28 12 34 40 40-28 6-34 12-40 40-6-28-12-34-40-40 28-6 34-12 40-40Z" fill="#F9C86A"/>
+  <path d="M466 196c4 17 8 21 25 25-17 4-21 8-25 25-4-17-8-21-25-25 17-4 21-8 25-25Z" fill="#FCE09A"/>
+</svg>

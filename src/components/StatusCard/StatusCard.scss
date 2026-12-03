@@ -1,0 +1,33 @@
+@use '../../styles/variables' as *;
+
+.status-card {
+  @include card;
+  @include enter;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 56px 32px;
+  text-align: center;
+
+  h2 {
+    font-size: 22px;
+    color: $errorColor;
+  }
+
+  p {
+    max-width: 44ch;
+    font-size: 16px;
+    line-height: 1.6;
+    color: $textColor;
+  }
+
+  &__icon {
+    @include size(40px);
+    color: $errorColor;
+  }
+
+  .button {
+    margin-top: 8px;
+  }
+}

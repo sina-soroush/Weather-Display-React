@@ -1,117 +1,134 @@
-@import '../../styles/variables.scss';
+@use '../../styles/variables' as *;
 
 .search {
   position: relative;
-  width: 100%;
-  
+  flex: 1;
+  min-width: 0;
+
   &__icon {
     position: absolute;
     z-index: 2;
     top: 50%;
-    left: 28px;
+    left: 24px;
     transform: translateY(-50%);
-    stroke-width: 0.5px;
+    pointer-events: none;
   }
-  
+
   &__input {
     @include applyFontStyle;
     height: $height;
     width: 100%;
-    padding: 0 60px;
+    padding: 0 56px 0 60px;
     text-align: left;
-    border: 3px solid rgba($lightShadow, 0);
-    outline: none;
+    border: 3px solid transparent;
     background-color: $bgColor;
     border-radius: 40px;
     box-shadow: $innerShadow;
-    transition: all 250ms ease-in-out;
-    
+    transition:
+      box-shadow $duration-base $ease-out,
+      border-color $duration-base $ease-out;
+
     &:focus {
+      outline: none;
+    }
+
+    &:focus-visible {
       box-shadow: none;
-      border-color: rgba($lightShadow, 0.5);
+      border-color: $accentBlue;
     }
 
     &::placeholder {
-      @include applyFontStyle;
+      color: $iconColor;
       opacity: 1;
     }
   }
 
-  &__loading {
+  &__spinner {
     position: absolute;
-    right: 1.5rem;
     top: 50%;
-    transform: translateY(-50%);
-    z-index: 2;
+    right: 22px;
+    margin-top: -9px;
+    @include spinner(18px, 2px);
   }
 
-  &__spinner {
-    width: 1rem;
-    height: 1rem;
-    border: 2px solid rgba($lightShadow, 0.3);
-    border-top-color: $accentBlue;
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
+  &__suggestions,
+  &__empty {
+    position: absolute;
+    z-index: 1000;
+    top: calc(100% + 10px);
+    left: 0;
+    right: 0;
+    border-radius: 20px;
+    background-color: $bgColor;
+    box-shadow: $dropShadow;
+    transform-origin: top center;
+    transition:
+      opacity $duration-fast $ease-out,
+      transform $duration-fast $ease-out;
+
+    @starting-style {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.98);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition-property: opacity;
+    }
   }
 
   &__suggestions {
-    position: absolute;
-    top: calc(100% + 0.5rem);
-    left: 0;
-    right: 0;
-    background-color: $bgColor;
-    border: 2px solid rgba($lightShadow, 0.2);
-    border-radius: 20px;
-    box-shadow: $dropShadow;
-    max-height: 300px;
+    max-height: min(320px, 60dvh);
     overflow-y: auto;
-    z-index: 1000;
+    padding: 8px;
+    list-style: none;
+
+    &[hidden] {
+      display: none;
+    }
   }
 
-  &__suggestion-item {
+  &__empty {
+    padding: 16px 20px;
+    font-size: 15px;
+    color: $iconColor;
+  }
+
+  &__option {
     display: flex;
     align-items: center;
-    padding: 0.75rem 1rem;
+    gap: 12px;
+    min-height: 52px;
+    padding: 8px 14px;
+    border-radius: 14px;
     cursor: pointer;
-    transition: background-color 0.2s ease;
-    border-bottom: 1px solid rgba($lightShadow, 0.1);
 
-    &:last-child {
-      border-bottom: none;
-    }
+    &.is-active {
+      box-shadow: $softInnerShadow;
 
-    &:hover {
-      background-color: rgba($lightShadow, 0.05);
-    }
-
-    .suggestion-icon {
-      font-size: 1.25rem;
-      margin-right: 0.75rem;
-      flex-shrink: 0;
-    }
-
-    .suggestion-content {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .suggestion-name {
-      @include applyFontStyle;
-      font-weight: 600;
-      margin-bottom: 0.125rem;
-    }
-
-    .suggestion-details {
-      @include applyFontStyle;
-      font-size: 0.875rem;
-      opacity: 0.7;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      .search__option-icon {
+        color: $accentBlue;
+      }
     }
   }
-}
 
-@keyframes spin {
-  to { transform: rotate(360deg); }
+  &__option-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  &__option-name {
+    font-size: 16px;
+    font-weight: 600;
+    color: $textColor;
+  }
+
+  &__option-details {
+    font-size: 14px;
+    color: $iconColor;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }

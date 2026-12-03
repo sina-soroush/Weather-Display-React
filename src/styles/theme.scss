@@ -1,0 +1,62 @@
+@mixin light-theme {
+  color-scheme: light;
+  --color-bg: #EBECF0;
+  --color-text: #4A5262;
+  --color-muted: #5E6678;
+  --color-accent: #1657F0;
+  --color-accent-teal: #0B7285;
+  --color-accent-bright: #36D7E0;
+  --color-error: #B3261E;
+  --color-accent-faint: rgba(22, 87, 240, 0.2);
+  --color-highlight-border: rgba(255, 255, 255, 0.5);
+  --color-knob: #FFFFFF;
+  --color-skeleton: rgba(72, 79, 96, 0.1);
+  --color-skeleton-shine: rgba(255, 255, 255, 0.6);
+
+  --shadow-drop: 8px 8px 12px -2px rgba(72, 79, 96, 0.4), -6px -6px 12px -1px #FFFFFF;
+  --shadow-inner: inset -4px -4px 6px -1px #FFFFFF, inset 2px 2px 8px -1px rgba(72, 79, 96, 0.5);
+  --shadow-soft-inner: inset -2px -2px 6px -1px rgba(255, 255, 255, 0.8),
+    inset 1px 1px 4px -1px rgba(72, 79, 96, 0.3);
+  --shadow-switch-off: -10px 10px 24px rgba(72, 79, 96, 0.4), 8px -8px 20px #FFFFFF;
+  --shadow-switch-on: 10px 10px 24px rgba(72, 79, 96, 0.4), -8px -8px 20px #FFFFFF;
+  --shadow-knob: 0 1px 2px rgba(72, 79, 96, 0.5);
+}
+
+@mixin dark-theme {
+  color-scheme: dark;
+  --color-bg: #2B2F37;
+  --color-text: #E4E7EE;
+  --color-muted: #A7AEBD;
+  --color-accent: #7AA2FF;
+  --color-accent-teal: #5CCFD9;
+  --color-accent-bright: #36D7E0;
+  --color-error: #FF8A80;
+  --color-accent-faint: rgba(122, 162, 255, 0.22);
+  --color-highlight-border: rgba(255, 255, 255, 0.08);
+  --color-knob: #E4E7EE;
+  --color-skeleton: rgba(255, 255, 255, 0.05);
+  --color-skeleton-shine: rgba(255, 255, 255, 0.07);
+
+  --shadow-drop: 8px 8px 16px -2px rgba(0, 0, 0, 0.5), -6px -6px 14px -1px rgba(255, 255, 255, 0.05);
+  --shadow-inner: inset -3px -3px 6px -1px rgba(255, 255, 255, 0.05),
+    inset 3px 3px 8px -1px rgba(0, 0, 0, 0.55);
+  --shadow-soft-inner: inset -2px -2px 5px -1px rgba(255, 255, 255, 0.04),
+    inset 2px 2px 5px -1px rgba(0, 0, 0, 0.45);
+  --shadow-switch-off: -8px 8px 18px rgba(0, 0, 0, 0.45), 6px -6px 16px rgba(255, 255, 255, 0.04);
+  --shadow-switch-on: 8px 8px 18px rgba(0, 0, 0, 0.45), -6px -6px 16px rgba(255, 255, 255, 0.04);
+  --shadow-knob: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+:root {
+  @include light-theme;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    @include dark-theme;
+  }
+}
+
+:root[data-theme='dark'] {
+  @include dark-theme;
+}

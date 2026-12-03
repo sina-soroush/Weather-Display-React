@@ -1,91 +1,29 @@
-import { useState, useEffect } from 'react';
-import { getLocation, getLocationByCity } from '../services/locationService';
+import { useCallback, useEffect, useState } from 'react';
+import { detectLocation } from '../services/locationService';
 
-/**
- * Custom hook for handling geolocation
- * Automatically fetches user's location on mount
- * Provides methods to search for locations by city name
- */
-const useGeolocation = (autoFetch = true) => {
-  const [location, setLocation] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+const useGeolocation = () => {
+  const [attempt, setAttempt] = useState(0);
+  const [state, setState] = useState({ location: null, error: null, attempt: -1 });
 
-  /**
-   * Fetch user's current location
-   */
-  const fetchLocation = async () => {
-    setLoading(true);
-    setError(null);
-    
-    try {
-      const locationData = await getLocation();
-      setLocation(locationData);
-      return locationData;
-    } catch (err) {
-      setError(err.message);
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  /**
-   * Search for a location by city name
-   * @param {string} cityName 
-   */
-  const searchCity = async (cityName) => {
-    if (!cityName || cityName.trim() === '') {
-      setError('Please enter a city name');
-      return;
-    }
-
-    setLoading(true);
-    setError(null);
-    
-    try {
-      const locationData = await getLocationByCity(cityName);
-      setLocation({ ...locationData, method: 'search' });
-      return locationData;
-    } catch (err) {
-      setError(err.message);
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  /**
-   * Clear current location and error
-   */
-  const clearLocation = () => {
-    setLocation(null);
-    setError(null);
-  };
-
-  /**
-   * Retry fetching location
-   */
-  const retry = () => {
-    setError(null);
-    fetchLocation();
-  };
-
-  // Auto-fetch location on mount if enabled
   useEffect(() => {
-    if (autoFetch) {
-      fetchLocation();
-    }
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    let cancelled = false;
+    detectLocation().then(
+      (location) => !cancelled && setState({ location, error: null, attempt }),
+      (error) => !cancelled && setState((prev) => ({ location: prev.location, error: error.message, attempt })),
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [attempt]);
 
+  const locate = useCallback(() => setAttempt((n) => n + 1), []);
+
+  const loading = state.attempt !== attempt;
   return {
-    location,
+    location: state.location,
+    error: loading ? null : state.error,
     loading,
-    error,
-    fetchLocation,
-    searchCity,
-    clearLocation,
-    retry,
+    locate,
   };
 };
 

@@ -1,91 +1,84 @@
-@import '../../styles/variables.scss';
+@use '../../styles/variables' as *;
 
-%shared-button-styles {
+.button {
   @include applyFontStyle;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   padding: 0 8px;
   position: relative;
-  border: 3px solid rgba($lightShadow, 0);
-  outline: none;
+  border: 3px solid transparent;
+  font-weight: 600;
   text-align: center;
   background-color: $bgColor;
-  transition: all 250ms ease-in-out;
-  cursor: pointer;
   box-shadow: $dropShadow;
-  
-  &:hover {
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    box-shadow $duration-base $ease-out,
+    border-color $duration-base $ease-out,
+    transform $duration-fast $ease-out;
+
+  @include hover {
     box-shadow: none;
-    border-color: rgba($lightShadow, 0.5);
+    border-color: $highlightBorder;
   }
 
   &:active {
     box-shadow: $innerShadow;
-    border-color: rgba($lightShadow, 0);
+    border-color: transparent;
+    transform: scale(0.97);
   }
-  
-  & > * { 
-    vertical-align: middle; 
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
   }
-  
-  & > span:last-child { 
-    padding-left: 8px; 
+
+  .icon {
+    color: currentColor;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:active {
+      transform: none;
+    }
   }
 }
 
-.button {
-  @extend %shared-button-styles;
-}
-
-// Square buttons
 .square-lg {
-  @extend %shared-button-styles;
   @include size(100%);
-  position: relative;
-  border-radius: 24px;
+  border-radius: $radius;
   font-size: 64px;
-  
-  &__gradient-text {
-    @include size(100%, 64px);
-    @include center;
-  }
 }
 
 .icon-btn {
-  @extend %shared-button-styles;
   @include size($height);
-  border-radius: 14px;
+  flex-shrink: 0;
+  border-radius: 16px;
   padding: 0;
-  
-  &__icon {
-    @include size(24px);
-    fill: $iconColor;
-  }
+  color: $iconColor;
 }
 
-// Oval Buttons
-%oval-btn {
-  height: $height;
+.oval-xlg,
+.oval-lg,
+.oval-sm {
+  min-height: $height;
   padding: 0 28px;
   border-radius: 40px;
 }
 
 .oval-xlg {
-  @extend %shared-button-styles;
-  @extend %oval-btn;
   width: 100%;
 }
 
 .oval-lg {
-  @extend %shared-button-styles;
-  @extend %oval-btn;
-  width: 210px;
-  
-  &--with-icon {
-    text-align: left;
-  }
+  min-width: 210px;
 }
 
 .oval-sm {
-  @extend %shared-button-styles;
-  @extend %oval-btn;
-  width: 140px;
+  min-width: 140px;
 }

@@ -1,35 +1,24 @@
-import { useState } from 'react';
+import { useId } from 'react';
 import './Toggle.scss';
 
-const Toggle = ({ 
-  checked = false, 
-  onChange,
-  id,
-  className = ''
-}) => {
-  const [isChecked, setIsChecked] = useState(checked);
-  
-  const handleChange = (e) => {
-    const newValue = e.target.checked;
-    setIsChecked(newValue);
-    if (onChange) {
-      onChange(newValue);
-    }
-  };
-
-  const toggleId = id || `toggle-${Math.random().toString(36).substr(2, 9)}`;
+const Toggle = ({ checked = false, onChange, label, id, className = '', ...props }) => {
+  const generatedId = useId();
+  const inputId = id ?? generatedId;
 
   return (
-    <div className={`toggle ${className}`}>
-      <input 
-        className="toggle__input" 
-        id={toggleId}
-        type="checkbox" 
-        checked={isChecked}
-        onChange={handleChange}
+    <span className={`toggle ${className}`.trim()}>
+      <input
+        id={inputId}
+        className="toggle__input"
+        type="checkbox"
+        role="switch"
+        checked={checked}
+        aria-label={label}
+        onChange={(event) => onChange?.(event.target.checked)}
+        {...props}
       />
-      <label className="toggle__switch" htmlFor={toggleId}></label>
-    </div>
+      <label className="toggle__switch" htmlFor={inputId} aria-hidden="true" />
+    </span>
   );
 };
 

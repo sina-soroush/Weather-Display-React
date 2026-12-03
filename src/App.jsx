@@ -1,4 +1,3 @@
-import './styles/global.scss';
 import WeatherDisplay from './components/WeatherDisplay/WeatherDisplay';
 
 function App() {

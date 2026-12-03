@@ -1,27 +1,33 @@
-// Typography
-$fontFamily: 'Montserrat', sans-serif;
+$fontFamily: 'Montserrat', system-ui, -apple-system, 'Segoe UI', sans-serif;
 $fontSize: 18px;
 
-// Colors
-$textColor: #6C7587;
-$iconColor: #8992A5;
-$bgColor: #EBECF0;
-$accentBlue: #1657F0;
-$brightBlue: #36D7E0;
-$darkShadow: #484f60;
-$lightShadow: #FFFFFF;
+$bgColor: var(--color-bg);
+$textColor: var(--color-text);
+$iconColor: var(--color-muted);
+$accentBlue: var(--color-accent);
+$accentTeal: var(--color-accent-teal);
+$brightBlue: var(--color-accent-bright);
+$errorColor: var(--color-error);
+$accentFaint: var(--color-accent-faint);
+$highlightBorder: var(--color-highlight-border);
+$knobColor: var(--color-knob);
 
-// Sizing
 $height: 54px;
+$radius: 24px;
 
-// Shadows
-$dropShadow: 8px 8px 12px -2px rgba($darkShadow, 0.4),
-             -6px -6px 12px -1px rgba($lightShadow, 1);
+$ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+$duration-fast: 160ms;
+$duration-base: 250ms;
+$duration-enter: 500ms;
+$stagger: 40ms;
 
-$innerShadow: inset -4px -4px 6px -1px rgba($lightShadow, 1),
-              inset 2px 2px 8px -1px rgba($darkShadow, 0.5);
+$dropShadow: var(--shadow-drop);
+$innerShadow: var(--shadow-inner);
+$softInnerShadow: var(--shadow-soft-inner);
+$switchShadowOff: var(--shadow-switch-off);
+$switchShadowOn: var(--shadow-switch-on);
+$knobShadow: var(--shadow-knob);
 
-// Mixins
 @mixin size($width, $height: $width) {
   width: $width;
   height: $height;
@@ -39,4 +45,93 @@ $innerShadow: inset -4px -4px 6px -1px rgba($lightShadow, 1),
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
+}
+
+@mixin card {
+  border-radius: $radius;
+  background-color: $bgColor;
+  box-shadow: $dropShadow;
+}
+
+@mixin inset-tile {
+  border-radius: 12px;
+  background-color: $bgColor;
+  box-shadow: $softInnerShadow;
+}
+
+@mixin focus-ring {
+  outline: 3px solid $accentBlue;
+  outline-offset: 3px;
+}
+
+@mixin gradient-text {
+  background: linear-gradient(135deg, $accentBlue, $accentTeal);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: $accentBlue;
+}
+
+@mixin hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @content;
+    }
+  }
+}
+
+@mixin visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@mixin spinner($size, $border) {
+  @include size($size);
+  border: $border solid $accentFaint;
+  border-top-color: $accentBlue;
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+}
+
+@mixin enter($delay: 0ms) {
+  animation: rise-in $duration-enter $ease-out backwards;
+  animation-delay: $delay;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation-name: fade-in-reduced;
+  }
+}
+
+@mixin swipe-row($inset: 16px) {
+  position: relative;
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: $inset;
+  margin-inline: -$inset;
+  padding: 6px $inset 12px;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 $inset, #000 calc(100% - #{$inset * 1.5}), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 $inset, #000 calc(100% - #{$inset * 1.5}), transparent);
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  > * {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+  }
 }

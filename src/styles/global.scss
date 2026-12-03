@@ -1,43 +1,132 @@
-@import './variables.scss';
+@use './variables' as *;
+@use './theme';
 
-*, *:before, *:after {
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
   box-sizing: border-box;
 }
 
-body {
-  margin: 0;
-  padding: 0;
-  font-family: $fontFamily;
+html {
+  -webkit-text-size-adjust: 100%;
   background-color: $bgColor;
+
+  @media (prefers-reduced-motion: no-preference) {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  min-height: 100dvh;
+  font-family: $fontFamily;
+  color: $textColor;
+  background-color: $bgColor;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  width: 100%;
+  min-height: 100dvh;
+}
+
+img,
+svg {
+  display: block;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: $accentBlue;
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  @include focus-ring;
 }
 
 .wrapper {
-  width: 100vw;
-  min-height: 100vh;
-  position: relative;
-  background-color: $bgColor;
+  width: 100%;
+  min-height: 100dvh;
   display: flex;
   justify-content: center;
-  align-items: center;
+  align-items: flex-start;
   padding: 40px 20px;
-}
+  background-color: $bgColor;
 
-.grid {
-  width: 745px;
-  padding: 40px 0;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  grid-gap: 32px 40px;
-}
-
-.spaced-container {
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: center;
+  @media (min-height: 900px) {
+    align-items: center;
+  }
 }
 
 .icon {
   @include size(24px);
-  fill: $textColor;
+  flex-shrink: 0;
+  color: $iconColor;
+}
+
+.visually-hidden {
+  @include visually-hidden;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+@keyframes fade-in-reduced {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+.theme-transition,
+.theme-transition *,
+.theme-transition *::before,
+.theme-transition *::after {
+  transition-property: background-color, border-color, color, box-shadow, fill, stroke !important;
+  transition-duration: 400ms !important;
+  transition-timing-function: $ease-out !important;
+  transition-delay: 0s !important;
 }

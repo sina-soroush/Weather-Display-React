@@ -1,0 +1,106 @@
+@use '../../styles/variables' as *;
+
+.forecast {
+  @include card;
+  padding: 30px;
+
+  h3 {
+    margin-bottom: 24px;
+    font-size: 22px;
+    text-align: center;
+    color: $textColor;
+  }
+
+  &__days {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 10px;
+    list-style: none;
+  }
+
+  &__day {
+    @include enter(calc(var(--i, 0) * 40ms + 250ms));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__name {
+    font-size: 15px;
+    font-weight: 600;
+    color: $iconColor;
+  }
+
+  &__icon {
+    @include size(36px);
+    object-fit: contain;
+  }
+
+  &__high {
+    font-size: 16px;
+    font-weight: 600;
+    color: $textColor;
+  }
+
+  &__low {
+    font-size: 15px;
+    color: $iconColor;
+  }
+
+
+  &__track {
+    position: relative;
+    display: block;
+    width: 28px;
+    height: 120px;
+    border-radius: 32px;
+    background-color: $bgColor;
+    box-shadow: $innerShadow;
+  }
+
+  &__fill {
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    border-radius: 32px;
+    background: linear-gradient(180deg, $accentBlue 0%, $brightBlue 100%);
+    transform-origin: bottom;
+    animation: bar-in 500ms $ease-out backwards;
+    animation-delay: calc(var(--i, 0) * 40ms + 350ms);
+
+    @media (prefers-reduced-motion: reduce) {
+      animation-name: fade-in-reduced;
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .forecast {
+    padding: 24px 16px 18px;
+
+    &__days {
+      @include swipe-row(16px);
+      gap: 8px;
+    }
+
+    &__day {
+      @include inset-tile;
+      width: 76px;
+      padding: 14px 4px;
+    }
+
+    &__track {
+      height: 100px;
+    }
+  }
+}
+
+@keyframes bar-in {
+  from {
+    opacity: 0;
+    transform: scaleY(0.4);
+  }
+}

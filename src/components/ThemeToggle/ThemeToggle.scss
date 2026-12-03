@@ -1,0 +1,24 @@
+@use '../../styles/variables' as *;
+
+.theme-toggle {
+  &__icon {
+    display: grid;
+    place-items: center;
+    animation: icon-swap 400ms $ease-out;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation-name: fade-in-reduced;
+    }
+  }
+
+  &[aria-pressed='true'] {
+    color: $accentBlue;
+  }
+}
+
+@keyframes icon-swap {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.6);
+  }
+}

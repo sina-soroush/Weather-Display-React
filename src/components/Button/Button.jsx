@@ -1,43 +1,27 @@
 import './Button.scss';
 
-const Button = ({ 
-  children, 
-  variant = 'oval-lg', 
-  icon, 
-  iconPosition = 'right',
-  onClick,
+const Button = ({
+  children,
+  variant = 'oval-lg',
+  icon,
+  iconPosition = 'left',
   className = '',
-  ...props 
+  type = 'button',
+  ...props
 }) => {
-  const renderContent = () => {
-    if (variant === 'icon-btn') {
-      return icon;
-    }
-    
-    if (icon) {
-      return iconPosition === 'left' ? (
-        <>
-          {icon}
-          {children && <span>{children}</span>}
-        </>
-      ) : (
-        <>
-          {children && <span>{children}</span>}
-          {icon}
-        </>
-      );
-    }
-    
-    return children;
-  };
+  const label = children ? <span className="button__label">{children}</span> : null;
 
   return (
-    <button 
-      className={`button ${variant} ${className}`}
-      onClick={onClick}
-      {...props}
-    >
-      {renderContent()}
+    <button type={type} className={`button ${variant} ${className}`.trim()} {...props}>
+      {variant === 'icon-btn' ? (
+        icon
+      ) : (
+        <>
+          {iconPosition === 'left' && icon}
+          {label}
+          {iconPosition === 'right' && icon}
+        </>
+      )}
     </button>
   );
 };

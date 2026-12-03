@@ -1,224 +1,193 @@
-const BASE_URL = 'https://api.open-meteo.com/v1/forecast';
-const GEOCODING_URL = 'https://geocoding-api.open-meteo.com/v1/search';
+import { fetchJson } from './http';
 
-const getWeatherCondition = (weatherCode) => {
-  if (weatherCode === 0) return { main: 'Clear', description: 'clear sky' };
-  if (weatherCode <= 3) return { main: 'Clouds', description: 'partly cloudy' };
-  if (weatherCode <= 48) return { main: 'Fog', description: 'foggy' };
-  if (weatherCode <= 67) return { main: 'Rain', description: 'rainy' };
-  if (weatherCode <= 77) return { main: 'Snow', description: 'snowy' };
-  if (weatherCode <= 82) return { main: 'Rain', description: 'rain showers' };
-  if (weatherCode <= 86) return { main: 'Snow', description: 'snow showers' };
-  if (weatherCode <= 99) return { main: 'Thunderstorm', description: 'thunderstorm' };
-  return { main: 'Clear', description: 'clear' };
+const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
+
+export const FORECAST_DAYS = 5;
+export const HOURLY_SLOTS = 8;
+const HOURLY_STEP = 3;
+
+const CURRENT_FIELDS = [
+  'temperature_2m',
+  'relative_humidity_2m',
+  'apparent_temperature',
+  'is_day',
+  'weather_code',
+  'pressure_msl',
+  'wind_speed_10m',
+  'wind_direction_10m',
+  'visibility',
+];
+const DAILY_FIELDS = ['weather_code', 'temperature_2m_max', 'temperature_2m_min', 'sunrise', 'sunset', 'uv_index_max'];
+const HOURLY_FIELDS = ['temperature_2m', 'weather_code', 'is_day'];
+
+const WMO_CODES = {
+  0: ['Clear', 'Clear sky'],
+  1: ['Clear', 'Mainly clear'],
+  2: ['Clouds', 'Partly cloudy'],
+  3: ['Clouds', 'Overcast'],
+  45: ['Fog', 'Fog'],
+  48: ['Fog', 'Freezing fog'],
+  51: ['Drizzle', 'Light drizzle'],
+  53: ['Drizzle', 'Drizzle'],
+  55: ['Drizzle', 'Heavy drizzle'],
+  56: ['Drizzle', 'Light freezing drizzle'],
+  57: ['Drizzle', 'Freezing drizzle'],
+  61: ['Rain', 'Light rain'],
+  63: ['Rain', 'Rain'],
+  65: ['Rain', 'Heavy rain'],
+  66: ['Rain', 'Light freezing rain'],
+  67: ['Rain', 'Freezing rain'],
+  71: ['Snow', 'Light snow'],
+  73: ['Snow', 'Snow'],
+  75: ['Snow', 'Heavy snow'],
+  77: ['Snow', 'Snow grains'],
+  80: ['Rain', 'Light rain showers'],
+  81: ['Rain', 'Rain showers'],
+  82: ['Rain', 'Violent rain showers'],
+  85: ['Snow', 'Light snow showers'],
+  86: ['Snow', 'Snow showers'],
+  95: ['Thunderstorm', 'Thunderstorm'],
+  96: ['Thunderstorm', 'Thunderstorm with hail'],
+  99: ['Thunderstorm', 'Thunderstorm with heavy hail'],
 };
 
-const getWeatherIcon = (weatherCode, isDay = true) => {
-  const condition = getWeatherCondition(weatherCode);
-  const timeCode = isDay ? 'd' : 'n';
-  
-  const iconMap = {
-    'Clear': `01${timeCode}`,
-    'Clouds': `03${timeCode}`,
-    'Rain': `10${timeCode}`,
-    'Snow': `13${timeCode}`,
-    'Thunderstorm': `11${timeCode}`,
-    'Fog': `50${timeCode}`,
-  };
-  
-  return iconMap[condition.main] || `01${timeCode}`;
+const ICONS = {
+  Clear: '/icons/sunny.png',
+  Clouds: '/icons/cloudy.png',
+  Fog: '/icons/fog.png',
+  Drizzle: '/icons/rainy.png',
+  Rain: '/icons/rainy.png',
+  Snow: '/icons/snow.png',
+  Thunderstorm: '/icons/storm.png',
 };
 
-export const getCurrentWeather = async (latitude, longitude, units = 'metric') => {
-  try {
-    const tempUnit = units === 'imperial' ? 'fahrenheit' : 'celsius';
-    const windSpeedUnit = units === 'imperial' ? 'mph' : 'ms';
-    
-    const response = await fetch(
-      `${BASE_URL}?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,pressure_msl,surface_pressure,wind_speed_10m,wind_direction_10m&temperature_unit=${tempUnit}&wind_speed_unit=${windSpeedUnit}&timezone=auto`
-    );
-
-    if (!response.ok) {
-      throw new Error(`Weather API error: ${response.status}`);
-    }
-
-    const data = await response.json();
-    const current = data.current;
-    const condition = getWeatherCondition(current.weather_code);
-    const isDay = new Date().getHours() >= 6 && new Date().getHours() < 20;
-    
-    let cityName = 'Unknown';
-    try {
-      const geoResponse = await fetch(
-        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`
-      );
-      if (geoResponse.ok) {
-        const geoData = await geoResponse.json();
-        cityName = geoData.address.city || geoData.address.town || geoData.address.village || 'Unknown';
-      }
-    } catch (e) {
-      console.warn('Failed to get city name:', e);
-    }
-    
-    return {
-      temperature: Math.round(current.temperature_2m),
-      feelsLike: Math.round(current.apparent_temperature),
-      tempMin: Math.round(current.temperature_2m - 2),
-      tempMax: Math.round(current.temperature_2m + 2),
-      humidity: current.relative_humidity_2m,
-      pressure: Math.round(current.pressure_msl || current.surface_pressure),
-      description: condition.description,
-      main: condition.main,
-      icon: getWeatherIcon(current.weather_code, isDay),
-      windSpeed: current.wind_speed_10m,
-      windDeg: current.wind_direction_10m,
-      clouds: current.cloud_cover,
-      visibility: 10000,
-      sunrise: null,
-      sunset: null,
-      timezone: 0,
-      cityName: cityName,
-      country: '',
-      timestamp: Math.floor(new Date(current.time).getTime() / 1000),
-    };
-  } catch (error) {
-    throw new Error(`Failed to fetch weather data: ${error.message}`);
-  }
+export const getWeatherCondition = (code) => {
+  const [main, description] = WMO_CODES[code] ?? ['Unknown', 'Unknown conditions'];
+  return { main, description };
 };
 
-export const getWeatherForecast = async (latitude, longitude, units = 'metric') => {
-  try {
-    const tempUnit = units === 'imperial' ? 'fahrenheit' : 'celsius';
-    const windSpeedUnit = units === 'imperial' ? 'mph' : 'ms';
-    
-    const response = await fetch(
-      `${BASE_URL}?latitude=${latitude}&longitude=${longitude}&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_sum,rain_sum,showers_sum,snowfall_sum,wind_speed_10m_max&hourly=temperature_2m,weather_code&temperature_unit=${tempUnit}&wind_speed_unit=${windSpeedUnit}&timezone=auto&forecast_days=7`
-    );
-
-    if (!response.ok) {
-      throw new Error(`Forecast API error: ${response.status}`);
-    }
-
-    const data = await response.json();
-    
-    const forecast = data.daily.time.slice(0, 5).map((date, index) => {
-      const condition = getWeatherCondition(data.daily.weather_code[index]);
-      return {
-        date: Math.floor(new Date(date).getTime() / 1000),
-        tempMin: Math.round(data.daily.temperature_2m_min[index]),
-        tempMax: Math.round(data.daily.temperature_2m_max[index]),
-        tempAvg: Math.round((data.daily.temperature_2m_max[index] + data.daily.temperature_2m_min[index]) / 2),
-        condition: condition.main,
-        icon: getWeatherIcon(data.daily.weather_code[index], true),
-        humidity: 0,
-        windSpeed: data.daily.wind_speed_10m_max[index].toFixed(1),
-        precipitation: data.daily.precipitation_sum[index] || 0,
-        rain: data.daily.rain_sum[index] || 0,
-      };
-    });
-    
-    const hourly = data.hourly.time.slice(0, 8).map((time, index) => {
-      const condition = getWeatherCondition(data.hourly.weather_code[index]);
-      return {
-        time: Math.floor(new Date(time).getTime() / 1000),
-        temp: Math.round(data.hourly.temperature_2m[index]),
-        icon: getWeatherIcon(data.hourly.weather_code[index], true),
-        description: condition.description,
-      };
-    });
-    
-    return {
-      city: 'Location',
-      country: '',
-      forecast: forecast,
-      hourly: hourly,
-    };
-  } catch (error) {
-    throw new Error(`Failed to fetch forecast data: ${error.message}`);
-  }
-};
-
-export const getWeatherByCity = async (cityName, units = 'metric') => {
-  try {
-    const geoResponse = await fetch(
-      `${GEOCODING_URL}?name=${encodeURIComponent(cityName)}&count=1&language=en&format=json`
-    );
-
-    if (!geoResponse.ok) {
-      throw new Error(`Geocoding error: ${geoResponse.status}`);
-    }
-
-    const geoData = await geoResponse.json();
-    
-    if (!geoData.results || geoData.results.length === 0) {
-      throw new Error(`City "${cityName}" not found.`);
-    }
-
-    const location = geoData.results[0];
-    const tempUnit = units === 'imperial' ? 'fahrenheit' : 'celsius';
-    const windSpeedUnit = units === 'imperial' ? 'mph' : 'ms';
-    
-    const weatherResponse = await fetch(
-      `${BASE_URL}?latitude=${location.latitude}&longitude=${location.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&temperature_unit=${tempUnit}&wind_speed_unit=${windSpeedUnit}`
-    );
-
-    if (!weatherResponse.ok) {
-      throw new Error(`Weather API error: ${weatherResponse.status}`);
-    }
-
-    const weatherData = await weatherResponse.json();
-    const current = weatherData.current;
-    const condition = getWeatherCondition(current.weather_code);
-    const isDay = new Date().getHours() >= 6 && new Date().getHours() < 20;
-    
-    return {
-      temperature: Math.round(current.temperature_2m),
-      feelsLike: Math.round(current.apparent_temperature),
-      description: condition.description,
-      main: condition.main,
-      icon: getWeatherIcon(current.weather_code, isDay),
-      humidity: current.relative_humidity_2m,
-      windSpeed: current.wind_speed_10m,
-      cityName: location.name,
-      country: location.country || '',
-      latitude: location.latitude,
-      longitude: location.longitude,
-    };
-  } catch (error) {
-    throw new Error(`Failed to fetch weather for city: ${error.message}`);
-  }
-};
-
-export const getWeatherIconUrl = (iconCode, size = '2x') => {
-  return `https://openweathermap.org/img/wn/${iconCode}@${size}.png`;
+export const getWeatherIconPath = (condition, isDay = true) => {
+  if (condition === 'Clear' && !isDay) return '/icons/moon.svg';
+  return ICONS[condition] ?? '/icons/thermometer.png';
 };
 
 export const getWindDirection = (degrees) => {
+  if (!Number.isFinite(degrees)) return '';
   const directions = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
-  const index = Math.round(degrees / 45) % 8;
+  const index = Math.round((((degrees % 360) + 360) % 360) / 45) % 8;
   return directions[index];
 };
 
-export const formatTime = (timestamp, timezone = 0) => {
-  const date = new Date((timestamp + timezone) * 1000);
-  return date.toLocaleTimeString('en-US', { 
-    hour: '2-digit', 
-    minute: '2-digit',
-    timeZone: 'UTC'
+export const buildForecastUrl = (latitude, longitude, units = 'metric') => {
+  const imperial = units === 'imperial';
+  const params = new URLSearchParams({
+    latitude: String(latitude),
+    longitude: String(longitude),
+    current: CURRENT_FIELDS.join(','),
+    daily: DAILY_FIELDS.join(','),
+    hourly: HOURLY_FIELDS.join(','),
+    temperature_unit: imperial ? 'fahrenheit' : 'celsius',
+    wind_speed_unit: imperial ? 'mph' : 'ms',
+    timezone: 'auto',
+    timeformat: 'unixtime',
+    forecast_days: String(FORECAST_DAYS),
+    forecast_hours: String(HOURLY_SLOTS * HOURLY_STEP),
   });
+  return `${FORECAST_URL}?${params}`;
 };
 
-export const getWeatherIconPath = (condition) => {
-  const iconMap = {
-    Clear: '/icons/sunny.png',
-    Clouds: '/icons/cloudy.png',
-    Rain: '/icons/rainy.png',
-    Drizzle: '/icons/rainy.png',
-    Thunderstorm: '/icons/storm.png',
-    Snow: '/icons/snow.png',
-    Mist: '/icons/fog.png',
-    Fog: '/icons/fog.png',
-    Haze: '/icons/fog.png',
+const round = (value) => (Number.isFinite(value) ? Math.round(value) : null);
+const roundOne = (value) => (Number.isFinite(value) ? Math.round(value * 10) / 10 : null);
+
+export const normalizeForecast = (data, units = 'metric') => {
+  const { current, daily, hourly } = data;
+  const condition = getWeatherCondition(current.weather_code);
+
+  const days = daily.time.slice(0, FORECAST_DAYS).map((date, i) => ({
+    date,
+    tempMin: round(daily.temperature_2m_min[i]),
+    tempMax: round(daily.temperature_2m_max[i]),
+    ...getWeatherCondition(daily.weather_code[i]),
+  }));
+
+  const hours = hourly.time
+    .map((time, i) => ({
+      time,
+      temperature: round(hourly.temperature_2m[i]),
+      isDay: hourly.is_day?.[i] !== 0,
+      ...getWeatherCondition(hourly.weather_code[i]),
+    }))
+    .filter((_, i) => i % HOURLY_STEP === 0)
+    .slice(0, HOURLY_SLOTS);
+
+  return {
+    units,
+    timezone: data.timezone,
+    utcOffsetSeconds: data.utc_offset_seconds ?? 0,
+    current: {
+      time: current.time,
+      temperature: round(current.temperature_2m),
+      feelsLike: round(current.apparent_temperature),
+      humidity: round(current.relative_humidity_2m),
+      pressure: round(current.pressure_msl),
+      windSpeed: roundOne(current.wind_speed_10m),
+      windDirection: round(current.wind_direction_10m),
+      visibility: Number.isFinite(current.visibility) ? current.visibility : null,
+      isDay: current.is_day !== 0,
+      ...condition,
+    },
+    today: {
+      tempMin: days[0]?.tempMin ?? null,
+      tempMax: days[0]?.tempMax ?? null,
+      sunrise: daily.sunrise?.[0] ?? null,
+      sunset: daily.sunset?.[0] ?? null,
+      uvIndex: roundOne(daily.uv_index_max?.[0]),
+    },
+    daily: days,
+    hourly: hours,
   };
-  return iconMap[condition] || '/icons/sunny.png';
+};
+
+export const getWeather = async (latitude, longitude, units = 'metric', { signal } = {}) => {
+  const data = await fetchJson(buildForecastUrl(latitude, longitude, units), {
+    signal,
+    errorMessage: 'Could not load the weather',
+  });
+  return normalizeForecast(data, units);
+};
+
+const formatInZone = (unixSeconds, { timezone, utcOffsetSeconds = 0 } = {}, options) => {
+  if (timezone) {
+    try {
+      return new Intl.DateTimeFormat('en-US', { ...options, timeZone: timezone }).format(unixSeconds * 1000);
+    } catch {
+    }
+  }
+  return new Intl.DateTimeFormat('en-US', { ...options, timeZone: 'UTC' }).format(
+    (unixSeconds + utcOffsetSeconds) * 1000,
+  );
+};
+
+export const formatTime = (unixSeconds, zone) =>
+  formatInZone(unixSeconds, zone, { hour: 'numeric', minute: '2-digit' });
+
+export const formatHour = (unixSeconds, zone) => formatInZone(unixSeconds, zone, { hour: 'numeric' });
+
+export const formatWeekday = (unixSeconds, zone) => formatInZone(unixSeconds, zone, { weekday: 'short' });
+
+export const formatDegrees = (value) => (value == null ? '–' : `${value}°`);
+
+export const formatWindSpeed = (speed, units) =>
+  speed == null ? '–' : `${speed} ${units === 'imperial' ? 'mph' : 'm/s'}`;
+
+export const formatUvIndex = (uv) => {
+  if (uv == null) return '–';
+  const level = uv < 3 ? 'Low' : uv < 6 ? 'Moderate' : uv < 8 ? 'High' : uv < 11 ? 'Very high' : 'Extreme';
+  return `${Math.round(uv)} · ${level}`;
+};
+
+export const formatVisibility = (meters, units) => {
+  if (meters == null) return '–';
+  if (units === 'imperial') return `${(meters / 1609.344).toFixed(1)} mi`;
+  return `${(meters / 1000).toFixed(1)} km`;
 };

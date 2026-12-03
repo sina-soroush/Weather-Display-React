@@ -1,0 +1,129 @@
+@use '../../styles/variables' as *;
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  animation: fade-in-reduced 300ms $ease-out backwards;
+
+  &__message {
+    font-size: 16px;
+    line-height: 1.5;
+    text-align: center;
+    color: $iconColor;
+  }
+
+  &__card {
+    @include card;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding: 32px;
+  }
+
+  &__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+  }
+
+  &__stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    &--end {
+      align-items: flex-end;
+    }
+  }
+
+  &__tiles {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+
+    &--hourly {
+      grid-template-columns: repeat(8, 1fr);
+      gap: 10px;
+    }
+  }
+
+  &__bone {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: 10px;
+    background-color: var(--color-skeleton);
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      transform: translateX(-100%);
+      background: linear-gradient(90deg, transparent, var(--color-skeleton-shine), transparent);
+      animation: shimmer 1.4s ease-in-out infinite;
+    }
+
+    &--title {
+      @include size(180px, 30px);
+    }
+
+    &--line {
+      @include size(130px, 16px);
+    }
+
+    &--short {
+      @include size(200px, 14px);
+    }
+
+    &--temp {
+      @include size(150px, 64px);
+      border-radius: 16px;
+    }
+
+    &--tile {
+      height: 76px;
+      border-radius: 12px;
+    }
+
+    &--hour {
+      height: 104px;
+      border-radius: 12px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: pulse 1.6s ease-in-out infinite;
+
+      &::after {
+        display: none;
+      }
+    }
+  }
+
+  @media (max-width: 600px) {
+    &__card {
+      padding: 22px 18px;
+    }
+
+    &__bone--title {
+      width: 120px;
+    }
+
+    &__bone--short {
+      width: 110px;
+    }
+
+    &__bone--temp {
+      @include size(90px, 44px);
+    }
+
+    &__tiles {
+      grid-template-columns: repeat(2, 1fr);
+
+      &--hourly {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+  }
+}

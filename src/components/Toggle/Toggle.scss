@@ -1,20 +1,25 @@
-@import '../../styles/variables.scss';
+@use '../../styles/variables' as *;
 
 .toggle {
   @include size(80px, $height);
   position: relative;
+  display: inline-block;
+  flex-shrink: 0;
 
   &__input {
-    display: none;
-    
+    @include visually-hidden;
+
     &:checked + .toggle__switch {
       background-color: $accentBlue;
-      box-shadow: 10px 10px 24px rgba($darkShadow, 0.4),
-                  -8px -8px 20px rgba($lightShadow, 1);
-      
-      &:before { 
-        left: 50%; 
+      box-shadow: $switchShadowOn;
+
+      &::before {
+        transform: translate(100%, -50%);
       }
+    }
+
+    &:focus-visible + .toggle__switch {
+      @include focus-ring;
     }
   }
 
@@ -23,23 +28,24 @@
     @include center;
     display: block;
     border-radius: 16px;
-    box-shadow: -10px 10px 24px rgba($darkShadow, 0.4),
-                8px -8px 20px rgba($lightShadow, 1);
+    box-shadow: $switchShadowOff;
     background-color: $bgColor;
     cursor: pointer;
-    transition: all 300ms ease-in-out;
-    
-    &:before {
-      content: "";
+    transition:
+      background-color $duration-base $ease-out,
+      box-shadow $duration-base $ease-out;
+
+    &::before {
+      content: '';
       @include size(38px);
       position: absolute;
       top: 50%;
-      left: -20%;
+      left: -11px;
       border-radius: 100%;
-      background-color: $lightShadow;
-      transform: translateY(-50%);
-      box-shadow: 0px 1px 2px rgba($darkShadow, 0.5);
-      transition: left 300ms ease-in-out;
+      background-color: $knobColor;
+      transform: translate(0, -50%);
+      box-shadow: $knobShadow;
+      transition: transform $duration-base $ease-out;
     }
   }
 }
